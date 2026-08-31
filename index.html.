@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stickman Fight Animation</title><style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+    font-family: Arial, sans-serif;
+  }
+
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #title {
+    position: fixed;
+    top: 15px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    text-shadow: 0 0 10px red;
+  }
+
+  #restart {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #e63946;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  #restart:hover {
+    transform: translateX(-50%) scale(1.05);
+  }
+</style></head><body><div id="title">🔥 STICKMAN FIGHT 🔥</div>
+<canvas id="canvas"></canvas>
+<button id="restart">RESTART FIGHT</button><script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+
+// =========================
+// FIGHTERS
+// =========================
+
+let fighter1, fighter2, particles, time;
+
+function resetFight() {
+
+  fighter1 = {
+    x: canvas.width * 0.25,
+    y: canvas.height * 0.72,
+    health: 100,
+    color: "#ff3b3b",
+    action: "idle",
+    angle: 0
+  };
+
+  fighter2 = {
+    x: canvas.width * 0.75,
+    y: canvas.height * 0.72,
+    health: 100,
+    color: "#3b82f6",
+    action: "idle",
+    angle: 0
+  };
+
+  particles = [];
+  time = 0;
+}
+
+resetFight();
+
+
+// =========================
+// DRAW STICKMAN
+// =========================
+
+function drawStickman(f) {
+
+  const x = f.x;
+  const y = f.y;
+  const s = Math.min(canvas.width, canvas.height) / 700;
+
+  ctx.save();
+
+  ctx.translate(x, y);
+
+  if (f.action === "knocked") {
+    ctx.rotate(Math.PI / 2);
+  }
+
+  ctx.strokeStyle = f.color;
+  ctx.lineWidth = 7 * s;
+  ctx.lineCap = "round";
+
+  // Head
+  ctx.beginPath();
+  ctx.arc(0, -80 * s, 18 * s, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Body
+  ctx.beginPath();
+  ctx.moveTo(0, -62 * s);
+  ctx.lineTo(0, -5 * s);
+  ctx.stroke();
+
+  // Arms
+  let armOffset = 0;
+
+  if (f.action === "punch") armOffset = 45;
+  if (f.action === "kick") armOffset = -20;
+
+  ctx.beginPath();
+
+  ctx.moveTo(0, -50 * s);
+
+  ctx.lineTo(
+    (-35 - armOffset) * s,
+    (-25 + armOffset / 3) * s
+  );
+
+  ctx.moveTo(0, -50 * s);
+
+  ctx.lineTo(
+    (35 + armOffset) * s,
+    (-25 - armOffset / 3) * s
+  );
+
+  ctx.stroke();
+
+  // Legs
+  ctx.beginPath();
+
+  if (f.action === "kick") {
+
+    ctx.moveTo(0, -5 * s);
+    ctx.lineTo(-25 * s, 35 * s);
+
+    ctx.moveTo(0, -5 * s);
+    ctx.lineTo(70 * s, 10 * s);
+
+  } else {
+
+    ctx.moveTo(0, -5 * s);
+    ctx.lineTo(-30 * s, 45 * s);
+
+    ctx.moveTo(0, -5 * s);
+    ctx.lineTo(30 * s, 45 * s);
+  }
+
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+// =========================
+// HEALTH BAR
+// =========================
+
+function drawHealthBar(x, y, health, color, flip = false) {
+
+  const width = 220;
+  const height = 22;
+
+  ctx.fillStyle = "#333";
+  ctx.fillRect(x, y, width, height);
+
+  ctx.fillStyle = color;
+
+  if (flip) {
+    ctx.fillRect(x + width - width * health / 100,
+                 y,
+                 width * health / 100,
+                 height);
+  } else {
+    ctx.fillRect(x, y, width * health / 100, height);
+  }
+
+  ctx.strokeStyle = "white";
+  ctx.strokeRect(x, y, width, height);
+}
+
+
+// =========================
+// HIT EFFECT
+// =========================
+
+function createHit(x, y) {
+
+  for (let i = 0; i < 20; i++) {
+
+    particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 12,
+      vy: (Math.random() - 0.5) * 12,
+      life: 40
+    });
+
+  }
+}
+
+
+function drawParticles() {
+
+  particles.forEach((p, index) => {
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+
+    ctx.fillStyle = `rgba(255,220,0,${p.life / 40})`;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (p.life <= 0) {
+      particles.splice(index, 1);
+    }
+
+  });
+
+}
+
+
+// =========================
+// TEXT EFFECT
+// =========================
+
+function drawText(text, x, y, size = 40) {
+
+  ctx.font = `bold ${size}px Arial`;
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#fff";
+
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 6;
+
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
+
+
+// =========================
+// ANIMATION STORY
+// =========================
+
+function animate() {
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = "#171717";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Ground
+  ctx.strokeStyle = "#555";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height * 0.78);
+  ctx.lineTo(canvas.width, canvas.height * 0.78);
+  ctx.stroke();
+
+
+  time++;
+
+  // WALK TOWARDS EACH OTHER
+  if (time < 120) {
+
+    fighter1.x += 1.2;
+    fighter2.x -= 1.2;
+
+  }
+
+
+  // FIGHTER 1 PUNCH
+  if (time > 140 && time < 190) {
+
+    fighter1.action = "punch";
+
+    if (time === 160) {
+      fighter2.health -= 20;
+      createHit(fighter2.x - 20, fighter2.y - 60);
+    }
+
+  } else {
+    fighter1.action = "idle";
+  }
+
+
+  // FIGHTER 2 KICK
+  if (time > 220 && time < 280) {
+
+    fighter2.action = "kick";
+
+    if (time === 240) {
+      fighter1.health -= 30;
+      createHit(fighter1.x + 30, fighter1.y - 40);
+    }
+
+  } else {
+    fighter2.action = "idle";
+  }
+
+
+  // FIGHTER 1 FINAL PUNCH
+  if (time > 310 && time < 370) {
+
+    fighter1.action = "punch";
+
+    if (time === 330) {
+      fighter2.health = 0;
+      createHit(fighter2.x - 20, fighter2.y - 70);
+    }
+
+  }
+
+
+  // KNOCKOUT
+  if (time > 370) {
+
+    fighter2.action = "knocked";
+
+    drawText(
+      "💥 KNOCKOUT! 💥",
+      canvas.width / 2,
+      canvas.height * 0.25,
+      45
+    );
+
+  }
+
+
+  // Draw fighters
+  drawStickman(fighter1);
+  drawStickman(fighter2);
+
+
+  // Draw effects
+  drawParticles();
+
+
+  // Health bars
+  drawHealthBar(
+    40,
+    60,
+    Math.max(0, fighter1.health),
+    fighter1.color
+  );
+
+  drawHealthBar(
+    canvas.width - 260,
+    60,
+    Math.max(0, fighter2.health),
+    fighter2.color,
+    true
+  );
+
+
+  requestAnimationFrame(animate);
+}
+
+
+// Start
+animate();
+
+
+// Restart
+document.getElementById("restart").onclick = resetFight;
+
+</script></body>
+                 </html>
