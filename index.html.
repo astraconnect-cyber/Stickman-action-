@@ -1,403 +1,1073 @@
 <!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stickman Fight Animation</title><style>
-  * {
-    box-sizing: border-box;
-  }
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FUTMINNA vs ASPIRANTS</title><style>
+*{
+  box-sizing:border-box;
+}
 
-  body {
-    margin: 0;
-    overflow: hidden;
-    background: #111;
-    font-family: Arial, sans-serif;
-  }
+body{
+  margin:0;
+  overflow:hidden;
+  background:#050505;
+  font-family:Arial,sans-serif;
+}
 
-  canvas {
-    display: block;
-    width: 100vw;
-    height: 100vh;
-  }
+canvas{
+  width:100vw;
+  height:100vh;
+  display:block;
+}
 
-  #title {
-    position: fixed;
-    top: 15px;
-    width: 100%;
-    text-align: center;
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
-    text-shadow: 0 0 10px red;
-  }
+#controls{
+  position:fixed;
+  bottom:20px;
+  width:100%;
+  text-align:center;
+}
 
-  #restart {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 12px 25px;
-    border: none;
-    border-radius: 25px;
-    background: #e63946;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-  }
+button{
+  padding:12px 24px;
+  border:none;
+  border-radius:25px;
+  font-weight:bold;
+  font-size:15px;
+  margin:5px;
+  cursor:pointer;
+}
 
-  #restart:hover {
-    transform: translateX(-50%) scale(1.05);
-  }
-</style></head><body><div id="title">🔥 STICKMAN FIGHT 🔥</div>
-<canvas id="canvas"></canvas>
-<button id="restart">RESTART FIGHT</button><script>
+#restart{
+  background:#e63946;
+  color:white;
+}
+
+#pause{
+  background:white;
+  color:black;
+}
+</style></head><body><canvas id="canvas"></canvas>
+
+<div id="controls">
+<button id="pause">PAUSE</button>
+<button id="restart">RESTART</button>
+</div><script>
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
-function resize() {
+function resize(){
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
 
 resize();
-window.addEventListener("resize", resize);
+window.addEventListener("resize",resize);
 
 
-// =========================
-// FIGHTERS
-// =========================
+// ========================================
+// VARIABLES
+// ========================================
 
-let fighter1, fighter2, particles, time;
+let startTime;
+let paused=false;
+let pauseTime=0;
+let particles=[];
+let shake=0;
+let flash=0;
 
-function resetFight() {
 
-  fighter1 = {
-    x: canvas.width * 0.25,
-    y: canvas.height * 0.72,
-    health: 100,
-    color: "#ff3b3b",
-    action: "idle",
-    angle: 0
-  };
+const futminna={
+  name:"FUTMINNA",
+  color:"#ff3131",
+  x:0,
+  y:0,
+  health:100,
+  action:"idle",
+  rotation:0,
+  knocked:false
+};
 
-  fighter2 = {
-    x: canvas.width * 0.75,
-    y: canvas.height * 0.72,
-    health: 100,
-    color: "#3b82f6",
-    action: "idle",
-    angle: 0
-  };
+const aspirants={
+  name:"ASPIRANTS",
+  color:"#00aaff",
+  x:0,
+  y:0,
+  health:100,
+  action:"idle",
+  rotation:0,
+  knocked:false
+};
 
-  particles = [];
-  time = 0;
+
+// ========================================
+// RESET
+// ========================================
+
+function reset(){
+
+  startTime=performance.now();
+
+  futminna.x=canvas.width*.25;
+  futminna.y=canvas.height*.75;
+  futminna.health=100;
+  futminna.action="idle";
+  futminna.rotation=0;
+  futminna.knocked=false;
+
+  aspirants.x=canvas.width*.75;
+  aspirants.y=canvas.height*.75;
+  aspirants.health=100;
+  aspirants.action="idle";
+  aspirants.rotation=0;
+  aspirants.knocked=false;
+
+  particles=[];
+  shake=0;
 }
 
-resetFight();
+
+// ========================================
+// BACKGROUND
+// ========================================
+
+function background(time){
+
+  // dark cinematic sky
+  let gradient=ctx.createLinearGradient(
+    0,0,0,canvas.height
+  );
+
+  gradient.addColorStop(0,"#080808");
+  gradient.addColorStop(.6,"#151515");
+  gradient.addColorStop(1,"#222");
+
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
 
 
-// =========================
-// DRAW STICKMAN
-// =========================
+  // moon/light
+  ctx.beginPath();
 
-function drawStickman(f) {
+  ctx.arc(
+    canvas.width/2,
+    canvas.height*.22,
+    80,
+    0,
+    Math.PI*2
+  );
 
-  const x = f.x;
-  const y = f.y;
-  const s = Math.min(canvas.width, canvas.height) / 700;
+  ctx.fillStyle="rgba(255,255,255,.05)";
+  ctx.fill();
+
+
+  // ground
+  ctx.strokeStyle="#555";
+  ctx.lineWidth=3;
+
+  ctx.beginPath();
+
+  ctx.moveTo(0,canvas.height*.78);
+  ctx.lineTo(canvas.width,canvas.height*.78);
+
+  ctx.stroke();
+
+
+  // ground lines
+  ctx.strokeStyle="rgba(255,255,255,.08)";
+
+  for(let i=0;i<8;i++){
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      canvas.width/2,
+      canvas.height*.78
+    );
+
+    ctx.lineTo(
+      i*canvas.width/7,
+      canvas.height
+    );
+
+    ctx.stroke();
+
+  }
+
+}
+
+
+// ========================================
+// STICKMAN
+// ========================================
+
+function drawStickman(f,side){
+
+  const s=Math.min(canvas.width,canvas.height)/700;
 
   ctx.save();
 
-  ctx.translate(x, y);
+  ctx.translate(f.x,f.y);
 
-  if (f.action === "knocked") {
-    ctx.rotate(Math.PI / 2);
+  if(f.knocked){
+
+    ctx.rotate(Math.PI/2);
+
+  }else{
+
+    ctx.rotate(f.rotation);
+
   }
 
-  ctx.strokeStyle = f.color;
-  ctx.lineWidth = 7 * s;
-  ctx.lineCap = "round";
 
-  // Head
-  ctx.beginPath();
-  ctx.arc(0, -80 * s, 18 * s, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.strokeStyle=f.color;
+  ctx.lineWidth=7*s;
+  ctx.lineCap="round";
 
-  // Body
-  ctx.beginPath();
-  ctx.moveTo(0, -62 * s);
-  ctx.lineTo(0, -5 * s);
-  ctx.stroke();
 
-  // Arms
-  let armOffset = 0;
+  // glow
+  ctx.shadowColor=f.color;
+  ctx.shadowBlur=15;
 
-  if (f.action === "punch") armOffset = 45;
-  if (f.action === "kick") armOffset = -20;
 
+  // HEAD
   ctx.beginPath();
 
-  ctx.moveTo(0, -50 * s);
-
-  ctx.lineTo(
-    (-35 - armOffset) * s,
-    (-25 + armOffset / 3) * s
-  );
-
-  ctx.moveTo(0, -50 * s);
-
-  ctx.lineTo(
-    (35 + armOffset) * s,
-    (-25 - armOffset / 3) * s
+  ctx.arc(
+    0,
+    -80*s,
+    19*s,
+    0,
+    Math.PI*2
   );
 
   ctx.stroke();
 
-  // Legs
+
+  // BODY
   ctx.beginPath();
 
-  if (f.action === "kick") {
+  ctx.moveTo(0,-61*s);
+  ctx.lineTo(0,-5*s);
 
-    ctx.moveTo(0, -5 * s);
-    ctx.lineTo(-25 * s, 35 * s);
+  ctx.stroke();
 
-    ctx.moveTo(0, -5 * s);
-    ctx.lineTo(70 * s, 10 * s);
 
-  } else {
+  let punch=0;
+  let kick=0;
+  let dodge=0;
 
-    ctx.moveTo(0, -5 * s);
-    ctx.lineTo(-30 * s, 45 * s);
+  if(f.action==="punch"){
+    punch=60*side;
+  }
 
-    ctx.moveTo(0, -5 * s);
-    ctx.lineTo(30 * s, 45 * s);
+  if(f.action==="kick"){
+    kick=70*side;
+  }
+
+  if(f.action==="dodge"){
+    dodge=20*side;
+  }
+
+
+  // ARMS
+
+  ctx.beginPath();
+
+  ctx.moveTo(0,-50*s);
+
+  ctx.lineTo(
+    (-35*side)*s,
+    (-25+dodge)*s
+  );
+
+
+  ctx.moveTo(0,-50*s);
+
+  ctx.lineTo(
+    (35*side+punch)*s,
+    (-25-punch*.25)*s
+  );
+
+  ctx.stroke();
+
+
+  // LEGS
+
+  ctx.beginPath();
+
+  ctx.moveTo(0,-5*s);
+
+  ctx.lineTo(
+    -30*s,
+    45*s
+  );
+
+
+  ctx.moveTo(0,-5*s);
+
+  if(f.action==="kick"){
+
+    ctx.lineTo(
+      (kick)*s,
+      5*s
+    );
+
+  }else{
+
+    ctx.lineTo(
+      30*s,
+      45*s
+    );
+
   }
 
   ctx.stroke();
+
 
   ctx.restore();
-}
 
 
-// =========================
-// HEALTH BAR
-// =========================
+  // NAME
 
-function drawHealthBar(x, y, health, color, flip = false) {
+  if(!f.knocked){
 
-  const width = 220;
-  const height = 22;
+    ctx.save();
 
-  ctx.fillStyle = "#333";
-  ctx.fillRect(x, y, width, height);
+    ctx.font=
+      `bold ${Math.max(16,24*s)}px Arial`;
 
-  ctx.fillStyle = color;
+    ctx.textAlign="center";
 
-  if (flip) {
-    ctx.fillRect(x + width - width * health / 100,
-                 y,
-                 width * health / 100,
-                 height);
-  } else {
-    ctx.fillRect(x, y, width * health / 100, height);
+    ctx.shadowColor="black";
+    ctx.shadowBlur=8;
+
+    ctx.fillStyle="white";
+
+    ctx.fillText(
+      f.name,
+      f.x,
+      f.y-130*s
+    );
+
+    ctx.restore();
+
   }
 
-  ctx.strokeStyle = "white";
-  ctx.strokeRect(x, y, width, height);
 }
 
 
-// =========================
-// HIT EFFECT
-// =========================
+// ========================================
+// HEALTH BARS
+// ========================================
 
-function createHit(x, y) {
+function healthBar(){
 
-  for (let i = 0; i < 20; i++) {
+  const width=Math.min(300,canvas.width*.3);
+  const height=22;
+
+
+  // FUTMINNA
+
+  ctx.fillStyle="#222";
+
+  ctx.fillRect(
+    30,
+    40,
+    width,
+    height
+  );
+
+  ctx.fillStyle="#ff3131";
+
+  ctx.fillRect(
+    30,
+    40,
+    width*(futminna.health/100),
+    height
+  );
+
+
+  // ASPIRANTS
+
+  ctx.fillStyle="#222";
+
+  ctx.fillRect(
+    canvas.width-width-30,
+    40,
+    width,
+    height
+  );
+
+  ctx.fillStyle="#00aaff";
+
+  ctx.fillRect(
+    canvas.width-width-30+
+    width*(1-aspirants.health/100),
+    40,
+    width*(aspirants.health/100),
+    height
+  );
+
+
+  ctx.font="bold 16px Arial";
+
+  ctx.fillStyle="white";
+
+  ctx.textAlign="left";
+
+  ctx.fillText(
+    "FUTMINNA",
+    30,
+    32
+  );
+
+
+  ctx.textAlign="right";
+
+  ctx.fillText(
+    "ASPIRANTS",
+    canvas.width-30,
+    32
+  );
+
+}
+
+
+// ========================================
+// PARTICLES
+// ========================================
+
+function hitEffect(x,y,big=false){
+
+  const amount=big?50:20;
+
+  for(let i=0;i<amount;i++){
 
     particles.push({
-      x,
-      y,
-      vx: (Math.random() - 0.5) * 12,
-      vy: (Math.random() - 0.5) * 12,
-      life: 40
+
+      x:x,
+      y:y,
+
+      vx:(Math.random()-.5)*(big?18:10),
+
+      vy:(Math.random()-.5)*(big?18:10),
+
+      life:big?60:35,
+
+      size:big?6:3
+
     });
 
   }
+
+  shake=big?25:10;
+
 }
 
 
-function drawParticles() {
+function drawParticles(){
 
-  particles.forEach((p, index) => {
+  for(let i=particles.length-1;i>=0;i--){
 
-    p.x += p.vx;
-    p.y += p.vy;
+    let p=particles[i];
+
+    p.x+=p.vx;
+    p.y+=p.vy;
+
+    p.vy+=.2;
+
     p.life--;
 
-    ctx.fillStyle = `rgba(255,220,0,${p.life / 40})`;
+
+    ctx.fillStyle=
+      `rgba(255,200,0,${p.life/60})`;
 
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+
+    ctx.arc(
+      p.x,
+      p.y,
+      p.size,
+      0,
+      Math.PI*2
+    );
+
     ctx.fill();
 
-    if (p.life <= 0) {
-      particles.splice(index, 1);
+
+    if(p.life<=0){
+
+      particles.splice(i,1);
+
     }
 
-  });
+  }
 
 }
 
 
-// =========================
-// TEXT EFFECT
-// =========================
+// ========================================
+// CINEMATIC TEXT
+// ========================================
 
-function drawText(text, x, y, size = 40) {
+function text(title,subtitle=""){
 
-  ctx.font = `bold ${size}px Arial`;
-  ctx.textAlign = "center";
+  ctx.textAlign="center";
 
-  ctx.fillStyle = "#fff";
+  ctx.font=
+    `bold ${Math.min(60,canvas.width*.08)}px Arial`;
 
-  ctx.strokeStyle = "#000";
-  ctx.lineWidth = 6;
+  ctx.fillStyle="white";
 
-  ctx.strokeText(text, x, y);
-  ctx.fillText(text, x, y);
+  ctx.shadowColor="black";
+  ctx.shadowBlur=15;
+
+  ctx.fillText(
+    title,
+    canvas.width/2,
+    canvas.height*.25
+  );
+
+
+  if(subtitle){
+
+    ctx.font="20px Arial";
+
+    ctx.fillStyle="#ddd";
+
+    ctx.fillText(
+      subtitle,
+      canvas.width/2,
+      canvas.height*.25+40
+    );
+
+  }
+
 }
 
 
-// =========================
-// ANIMATION STORY
-// =========================
+// ========================================
+// DAMAGE
+// ========================================
 
-function animate() {
+function damage(fighter,amount){
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  fighter.health=Math.max(
+    0,
+    fighter.health-amount
+  );
 
-  // Background
-  ctx.fillStyle = "#171717";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Ground
-  ctx.strokeStyle = "#555";
-  ctx.lineWidth = 3;
-
-  ctx.beginPath();
-  ctx.moveTo(0, canvas.height * 0.78);
-  ctx.lineTo(canvas.width, canvas.height * 0.78);
-  ctx.stroke();
+}
 
 
-  time++;
+// ========================================
+// TIMELINE
+// ========================================
 
-  // WALK TOWARDS EACH OTHER
-  if (time < 120) {
+let lastEvent=-1;
 
-    fighter1.x += 1.2;
-    fighter2.x -= 1.2;
+function fightTimeline(t){
 
-  }
-
-
-  // FIGHTER 1 PUNCH
-  if (time > 140 && time < 190) {
-
-    fighter1.action = "punch";
-
-    if (time === 160) {
-      fighter2.health -= 20;
-      createHit(fighter2.x - 20, fighter2.y - 60);
-    }
-
-  } else {
-    fighter1.action = "idle";
-  }
+  // reset actions
+  futminna.action="idle";
+  aspirants.action="idle";
 
 
-  // FIGHTER 2 KICK
-  if (time > 220 && time < 280) {
+  // =====================================
+  // INTRO 0 - 15 SEC
+  // =====================================
 
-    fighter2.action = "kick";
+  if(t<5){
 
-    if (time === 240) {
-      fighter1.health -= 30;
-      createHit(fighter1.x + 30, fighter1.y - 40);
-    }
-
-  } else {
-    fighter2.action = "idle";
-  }
-
-
-  // FIGHTER 1 FINAL PUNCH
-  if (time > 310 && time < 370) {
-
-    fighter1.action = "punch";
-
-    if (time === 330) {
-      fighter2.health = 0;
-      createHit(fighter2.x - 20, fighter2.y - 70);
-    }
-
-  }
-
-
-  // KNOCKOUT
-  if (time > 370) {
-
-    fighter2.action = "knocked";
-
-    drawText(
-      "💥 KNOCKOUT! 💥",
-      canvas.width / 2,
-      canvas.height * 0.25,
-      45
+    text(
+      "FUTMINNA",
+      "THE BATTLE BEGINS..."
     );
 
   }
 
 
-  // Draw fighters
-  drawStickman(fighter1);
-  drawStickman(fighter2);
+  if(t>5 && t<10){
+
+    text(
+      "VS",
+      "WHO WILL SURVIVE?"
+    );
+
+  }
 
 
-  // Draw effects
-  drawParticles();
+  if(t>10 && t<15){
+
+    text(
+      "ASPIRANTS",
+      "READY FOR THE FIGHT"
+    );
+
+  }
 
 
-  // Health bars
-  drawHealthBar(
-    40,
-    60,
-    Math.max(0, fighter1.health),
-    fighter1.color
-  );
+  // =====================================
+  // WALK IN 15 - 25
+  // =====================================
 
-  drawHealthBar(
-    canvas.width - 260,
-    60,
-    Math.max(0, fighter2.health),
-    fighter2.color,
-    true
-  );
+  if(t>15 && t<25){
+
+    futminna.x+=.8;
+
+    aspirants.x-=.8;
+
+  }
 
 
-  requestAnimationFrame(animate);
+  // =====================================
+  // STARE DOWN
+  // =====================================
+
+  if(t>25 && t<32){
+
+    text(
+      "ROUND ONE",
+      "FIGHT!"
+    );
+
+  }
+
+
+  // =====================================
+  // ROUND 1 32 - 60
+  // =====================================
+
+  if(t>32 && t<60){
+
+    let cycle=Math.floor(t)%6;
+
+    if(cycle===0){
+
+      futminna.action="punch";
+
+    }
+
+    if(cycle===2){
+
+      aspirants.action="dodge";
+
+    }
+
+    if(cycle===3){
+
+      aspirants.action="punch";
+
+    }
+
+    if(cycle===5){
+
+      futminna.action="kick";
+
+    }
+
+
+    let event=Math.floor(t*2);
+
+    if(event!==lastEvent){
+
+      lastEvent=event;
+
+      if(Math.random()>.6){
+
+        if(cycle===0){
+
+          damage(aspirants,1);
+
+          hitEffect(
+            aspirants.x-30,
+            aspirants.y-50
+          );
+
+        }
+
+        if(cycle===3){
+
+          damage(futminna,1);
+
+          hitEffect(
+            futminna.x+30,
+            futminna.y-50
+          );
+
+        }
+
+      }
+
+    }
+
+  }
+
+
+  // =====================================
+  // ROUND TWO 60 - 90
+  // FUTMINNA DOMINATES
+  // =====================================
+
+  if(t>60 && t<90){
+
+    text(
+      "ROUND TWO"
+    );
+
+    let cycle=Math.floor(t)%5;
+
+    if(cycle===0 || cycle===1){
+
+      futminna.action="punch";
+
+    }
+
+    if(cycle===2){
+
+      futminna.action="kick";
+
+    }
+
+    if(cycle===3){
+
+      aspirants.action="dodge";
+
+    }
+
+    let event=Math.floor(t);
+
+    if(event!==lastEvent){
+
+      lastEvent=event;
+
+      if(cycle===1 || cycle===2){
+
+        damage(aspirants,2);
+
+        hitEffect(
+          aspirants.x,
+          aspirants.y-50
+        );
+
+      }
+
+    }
+
+  }
+
+
+  // =====================================
+  // ASPIRANTS FALLS
+  // =====================================
+
+  if(t>90 && t<100){
+
+    aspirants.knocked=true;
+
+    aspirants.health=Math.min(
+      aspirants.health,
+      35
+    );
+
+    text(
+      "ASPIRANTS IS DOWN!"
+    );
+
+  }
+
+
+  // =====================================
+  // COMEBACK
+  // =====================================
+
+  if(t>100 && t<110){
+
+    aspirants.knocked=false;
+
+    text(
+      "BUT THE ASPIRANTS...",
+      "WILL NOT GIVE UP!"
+    );
+
+  }
+
+
+  // =====================================
+  // ROUND THREE
+  // =====================================
+
+  if(t>110 && t<145){
+
+    let cycle=Math.floor(t)%5;
+
+    if(cycle===0){
+
+      aspirants.action="punch";
+
+    }
+
+    if(cycle===1){
+
+      aspirants.action="kick";
+
+    }
+
+    if(cycle===3){
+
+      futminna.action="punch";
+
+    }
+
+    let event=Math.floor(t);
+
+    if(event!==lastEvent){
+
+      lastEvent=event;
+
+      if(cycle===0 || cycle===1){
+
+        damage(futminna,2);
+
+        hitEffect(
+          futminna.x+20,
+          futminna.y-50
+        );
+
+      }
+
+    }
+
+  }
+
+
+  // =====================================
+  // FINAL ROUND
+  // =====================================
+
+  if(t>145 && t<165){
+
+    text(
+      "FINAL ROUND",
+      "NO TURNING BACK!"
+    );
+
+
+    let cycle=Math.floor(t)%4;
+
+    if(cycle===0){
+
+      futminna.action="punch";
+
+    }
+
+    if(cycle===1){
+
+      aspirants.action="punch";
+
+    }
+
+    if(cycle===2){
+
+      futminna.action="kick";
+
+    }
+
+    if(cycle===3){
+
+      aspirants.action="kick";
+
+    }
+
+  }
+
+
+  // =====================================
+  // FINAL COMBO
+  // =====================================
+
+  if(t>165 && t<175){
+
+    aspirants.action="punch";
+
+    aspirants.x-=.3;
+
+    let event=Math.floor(t*3);
+
+    if(event!==lastEvent){
+
+      lastEvent=event;
+
+      damage(futminna,5);
+
+      hitEffect(
+        futminna.x,
+        futminna.y-60,
+        true
+      );
+
+    }
+
+  }
+
+
+  // =====================================
+  // FINAL KO
+  // =====================================
+
+  if(t>175 && t<178){
+
+    aspirants.action="punch";
+
+    aspirants.health=40;
+
+    futminna.health=0;
+
+    hitEffect(
+      futminna.x,
+      futminna.y-60,
+      true
+    );
+
+    flash=.8;
+
+  }
+
+
+  if(t>178){
+
+    futminna.knocked=true;
+
+    aspirants.action="idle";
+
+    aspirants.health=40;
+
+    text(
+      "🏆 ASPIRANTS WIN! 🏆",
+      "THE JOURNEY CONTINUES..."
+    );
+
+  }
+
+
+  // =====================================
+  // END
+  // =====================================
+
+  if(t>185){
+
+    text(
+      "TO BE CONTINUED...",
+      "FUTMINNA × ASPIRANTS"
+    );
+
+  }
+
 }
 
 
-// Start
-animate();
+// ========================================
+// MAIN ANIMATION
+// ========================================
+
+function animate(now){
+
+  if(!paused){
+
+    const t=(now-startTime-pauseTime)/1000;
 
 
-// Restart
-document.getElementById("restart").onclick = resetFight;
+    ctx.save();
+
+
+    // camera shake
+
+    if(shake>0){
+
+      ctx.translate(
+
+        (Math.random()-.5)*shake,
+        (Math.random()-.5)*shake
+
+      );
+
+      shake*=.85;
+
+      if(shake<1)shake=0;
+
+    }
+
+
+    background(t);
+
+    fightTimeline(t);
+
+    drawStickman(futminna,1);
+
+    drawStickman(aspirants,-1);
+
+    drawParticles();
+
+    healthBar();
+
+
+    ctx.restore();
+
+
+    // flash effect
+
+    if(flash>0){
+
+      ctx.fillStyle=
+        `rgba(255,255,255,${flash})`;
+
+      ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      flash-=.03;
+
+    }
+
+  }
+
+
+  requestAnimationFrame(animate);
+
+}
+
+
+reset();
+
+requestAnimationFrame(animate);
+
+
+// ========================================
+// CONTROLS
+// ========================================
+
+document
+.getElementById("restart")
+.onclick=()=>{
+
+  reset();
+
+};
+
+
+document
+.getElementById("pause")
+.onclick=function(){
+
+  paused=!paused;
+
+  this.textContent=
+    paused?"PLAY":"PAUSE";
+
+};
 
 </script></body>
-                 </html>
+</html>
