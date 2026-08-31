@@ -1475,3 +1475,575 @@ function timeline(t){
     }
 
   }
+  // =================================
+  // FUTMINNA DOMINATES
+  // =================================
+
+  else if(t<78){
+
+    cinematicText(
+      "FUTMINNA ATTACKS!"
+    );
+
+    showDialogue(
+      "FUTMINNA",
+      "これで終わりだ！",
+      "Kore de owari da! — This ends now!",
+      "#ff5c5c"
+    );
+
+  }
+
+
+  else if(t<95){
+
+    hideDialogue();
+
+    futminna.action="punch";
+
+    dash(futminna,1);
+
+    once(
+      "dominate"+Math.floor(t*2),
+      ()=>{
+
+        damage(aspirants,3);
+
+        hit(
+          aspirants.x,
+          aspirants.y-60
+        );
+
+      }
+    );
+
+    if(t>88){
+
+      aspirants.knocked=true;
+
+      aspirants.health=
+        Math.min(
+          aspirants.health,
+          25
+        );
+
+    }
+
+  }
+
+
+  // =================================
+  // ASPIRANTS IS DOWN
+  // =================================
+
+  else if(t<105){
+
+    aspirants.knocked=true;
+
+    cinematicText(
+      "ASPIRANTS IS DOWN..."
+    );
+
+    showDialogue(
+      "NARRATOR",
+      "まだ終わっていない...",
+      "Mada owatte inai... — It isn't over yet...",
+      "#ffd60a"
+    );
+
+  }
+
+
+  // =================================
+  // THE COMEBACK
+  // =================================
+
+  else if(t<115){
+
+    aspirants.knocked=false;
+
+    cinematicText(
+      "THE COMEBACK"
+    );
+
+    showDialogue(
+      "ASPIRANTS",
+      "まだだ...俺たちには未来がある！",
+      "Mada da... oretachi ni wa mirai ga aru! — Not yet... we still have a future!",
+      "#52a7ff"
+    );
+
+  }
+
+
+  // =================================
+  // ASPIRANTS ATTACK
+  // =================================
+
+  else if(t<145){
+
+    hideDialogue();
+
+    const phase=
+      Math.floor(t*2)%8;
+
+
+    if(phase===0){
+
+      aspirants.action="punch";
+
+      dash(aspirants,-1);
+
+    }
+
+
+    if(phase===2){
+
+      aspirants.action="jumpKick";
+
+      startJump(aspirants);
+
+      once(
+        "jump"+Math.floor(t),
+        ()=>{
+
+          damage(futminna,5);
+
+          hit(
+            futminna.x,
+            futminna.y-65,
+            true
+          );
+
+        }
+      );
+
+    }
+
+
+    if(phase===4){
+
+      aspirants.action="punch";
+
+      once(
+        "combo"+Math.floor(t),
+        ()=>{
+
+          damage(futminna,3);
+
+          hit(
+            futminna.x,
+            futminna.y-55
+          );
+
+        }
+      );
+
+    }
+
+
+    if(phase===6){
+
+      aspirants.action="kick";
+
+      once(
+        "kick"+Math.floor(t),
+        ()=>{
+
+          damage(futminna,4);
+
+          hit(
+            futminna.x,
+            futminna.y-45
+          );
+
+        }
+      );
+
+    }
+
+  }
+
+
+  // =================================
+  // FUTMINNA SURPRISED
+  // =================================
+
+  else if(t<152){
+
+    cinematicText(
+      "THE TIDE HAS TURNED..."
+    );
+
+    showDialogue(
+      "FUTMINNA",
+      "なに...この力は？！",
+      "Nani... kono chikara wa?! — What... is this power?!",
+      "#ff5c5c"
+    );
+
+  }
+
+
+  // =================================
+  // FINAL ROUND
+  // =================================
+
+  else if(t<160){
+
+    cinematicText(
+      "FINAL ROUND"
+    );
+
+    showDialogue(
+      "ASPIRANTS",
+      "これが俺たちの意志だ！",
+      "Kore ga oretachi no ishi da! — This is our will!",
+      "#52a7ff"
+    );
+
+  }
+
+
+  // =================================
+  // FINAL BATTLE
+  // =================================
+
+  else if(t<175){
+
+    hideDialogue();
+
+    cinematicText(
+      "FINAL BATTLE!"
+    );
+
+    const phase=
+      Math.floor(t*3)%8;
+
+
+    if(phase===0){
+
+      futminna.action="punch";
+
+    }
+
+
+    if(phase===2){
+
+      aspirants.action="punch";
+
+    }
+
+
+    if(phase===4){
+
+      futminna.action="kick";
+
+    }
+
+
+    if(phase===6){
+
+      aspirants.action="jumpKick";
+
+      startJump(aspirants);
+
+    }
+
+
+    once(
+      "finalfight"+Math.floor(t),
+      ()=>{
+
+        if(Math.random()>.5){
+
+          damage(futminna,2);
+
+          hit(
+            futminna.x,
+            futminna.y-55
+          );
+
+        }else{
+
+          damage(aspirants,1);
+
+          hit(
+            aspirants.x,
+            aspirants.y-55
+          );
+
+        }
+
+      }
+    );
+
+  }
+
+
+  // =================================
+  // FINAL SPEECH
+  // =================================
+
+  else if(t<182){
+
+    cinematicText(
+      "ONE LAST ATTACK..."
+    );
+
+    showDialogue(
+      "ASPIRANTS",
+      "未来は...俺たちが掴む！！",
+      "Mirai wa... oretachi ga tsukamu!! — The future... is ours to seize!!",
+      "#52a7ff"
+    );
+
+  }
+
+
+  // =================================
+  // FINAL COMBO
+  // =================================
+
+  else if(t<192){
+
+    hideDialogue();
+
+    aspirants.action="punch";
+
+    dash(aspirants,-1);
+
+    once(
+      "finalcombo"+Math.floor(t*3),
+      ()=>{
+
+        damage(futminna,7);
+
+        hit(
+          futminna.x,
+          futminna.y-60,
+          true
+        );
+
+      }
+    );
+
+  }
+
+
+  // =================================
+  // FINAL IMPACT
+  // =================================
+
+  else if(t<195){
+
+    cinematicText(
+      "FINAL IMPACT!"
+    );
+
+    aspirants.action="punch";
+
+    once(
+      "ultimatehit",
+      ()=>{
+
+        futminna.health=0;
+
+        hit(
+          futminna.x,
+          futminna.y-70,
+          true
+        );
+
+        camera.targetZoom=1.25;
+
+        camera.shake=35;
+
+      }
+    );
+
+  }
+
+
+  // =================================
+  // KNOCKOUT / WINNER
+  // =================================
+
+  else if(t<205){
+
+    futminna.knocked=true;
+
+    aspirants.action="idle";
+
+    cinematicText(
+      "🏆 ASPIRANTS WIN! 🏆",
+      "THE FUTURE BELONGS TO THOSE WHO NEVER GIVE UP"
+    );
+
+    showDialogue(
+      "NARRATOR",
+      "勝者は... ASPIRANTS！",
+      "Shōsha wa... ASPIRANTS! — The winner is... ASPIRANTS!",
+      "#ffd60a"
+    );
+
+  }
+
+
+  // =================================
+  // ENDING
+  // =================================
+
+  else{
+
+    futminna.knocked=true;
+
+    aspirants.action="idle";
+
+    cinematicText(
+      "TO BE CONTINUED...",
+      "FUTMINNA × ASPIRANTS"
+    );
+
+    showDialogue(
+      "NARRATOR",
+      "これは始まりに過ぎない。",
+      "Kore wa hajimari ni suginai. — This is only the beginning.",
+      "#ffd60a"
+    );
+
+  }
+
+}
+
+
+// =====================================
+// MAIN ANIMATION LOOP
+// =====================================
+
+function animate(now){
+
+  if(!paused){
+
+    const t=
+      (now-startTime-totalPausedTime)/1000;
+
+    ctx.clearRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    ctx.save();
+
+    updateCamera();
+
+    drawArena();
+
+    timeline(t);
+
+    drawStickman(futminna);
+
+    drawStickman(aspirants);
+
+    drawEffects();
+
+    healthBars();
+
+    ctx.restore();
+
+  }
+
+  requestAnimationFrame(animate);
+
+}
+
+
+// =====================================
+// START ANIMATION
+// =====================================
+
+reset();
+
+requestAnimationFrame(animate);
+
+
+// =====================================
+// BUTTON CONTROLS
+// =====================================
+
+document
+.getElementById("restart")
+.onclick=()=>{
+
+  reset();
+
+};
+
+
+document
+.getElementById("pause")
+.onclick=function(){
+
+  if(!paused){
+
+    paused=true;
+
+    pauseStarted=performance.now();
+
+    this.textContent="▶ PLAY";
+
+  }else{
+
+    paused=false;
+
+    totalPausedTime+=
+      performance.now()-pauseStarted;
+
+    this.textContent="⏸ PAUSE";
+
+  }
+
+};
+
+
+document
+.getElementById("record")
+.onclick=()=>{
+
+  initAudio();
+
+  if(!recording){
+
+    reset();
+
+    startRecording();
+
+  }
+
+};
+
+
+document
+.getElementById("stop")
+.onclick=()=>{
+
+  if(recorder && recording){
+
+    recorder.stop();
+
+    recording=false;
+
+    document
+    .getElementById("record")
+    .textContent="⏺ RECORD";
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>
