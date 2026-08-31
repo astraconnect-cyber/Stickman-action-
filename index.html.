@@ -1,7 +1,12 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FUTMINNA VS ASPIRANTS - The Battle of the Future</title><style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FUTMINNA VS ASPIRANTS - The Battle of the Future</title>
+
+<style>
 *{
   box-sizing:border-box;
 }
@@ -72,7 +77,6 @@ button{
   text-align:center;
   display:none;
   z-index:8;
-  backdrop-filter:blur(5px);
 }
 
 #speaker{
@@ -115,22 +119,29 @@ button{
   }
 
 }
-</style></head><body><canvas id="canvas"></canvas>
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
 
 <div id="dialogue">
   <div id="speaker"></div>
   <div id="japanese"></div>
   <div id="english"></div>
-</div><div id="controls">
+</div>
+
+<div id="controls">
   <button id="pause">⏸ PAUSE</button>
   <button id="restart">🔄 RESTART</button>
   <button id="record">⏺ RECORD</button>
   <button id="stop">⏹ STOP & SAVE</button>
-</div><script>
+</div>
 
-// =====================================
+<script>
+
 // CANVAS
-// =====================================
 
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
@@ -145,9 +156,7 @@ resize();
 window.addEventListener("resize",resize);
 
 
-// =====================================
-// DIALOGUE ELEMENTS
-// =====================================
+// DIALOGUE
 
 const dialogueBox=document.getElementById("dialogue");
 const speakerEl=document.getElementById("speaker");
@@ -155,9 +164,7 @@ const japaneseEl=document.getElementById("japanese");
 const englishEl=document.getElementById("english");
 
 
-// =====================================
 // AUDIO
-// =====================================
 
 let audioContext=null;
 
@@ -213,45 +220,7 @@ function punchSound(big=false){
 }
 
 
-function dashSound(){
-
-  if(!audioContext)return;
-
-  const osc=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-
-  osc.connect(gain);
-  gain.connect(audioContext.destination);
-
-  osc.frequency.setValueAtTime(
-    500,
-    audioContext.currentTime
-  );
-
-  osc.frequency.exponentialRampToValueAtTime(
-    80,
-    audioContext.currentTime+.2
-  );
-
-  gain.gain.setValueAtTime(
-    .08,
-    audioContext.currentTime
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    .001,
-    audioContext.currentTime+.2
-  );
-
-  osc.start();
-  osc.stop(audioContext.currentTime+.2);
-
-}
-
-
-// =====================================
 // VIDEO RECORDING
-// =====================================
 
 let recorder=null;
 let recordedChunks=[];
@@ -316,9 +285,7 @@ function startRecording(){
 }
 
 
-// =====================================
 // GLOBAL VARIABLES
-// =====================================
 
 let startTime=0;
 let paused=false;
@@ -337,9 +304,7 @@ let camera={
 };
 
 
-// =====================================
 // FIGHTERS
-// =====================================
 
 function createFighter(name,color,x,side){
 
@@ -371,9 +336,7 @@ let futminna;
 let aspirants;
 
 
-// =====================================
 // RESET
-// =====================================
 
 function reset(){
 
@@ -430,9 +393,7 @@ function reset(){
 }
 
 
-// =====================================
 // DIALOGUE SYSTEM
-// =====================================
 
 function showDialogue(speaker,japanese,english,color){
 
@@ -454,13 +415,9 @@ function hideDialogue(){
 }
 
 
-// =====================================
 // ARENA
-// =====================================
 
 function drawArena(){
-
-  // SKY
 
   const sky=ctx.createLinearGradient(
     0,0,
@@ -538,9 +495,6 @@ function drawArena(){
       h
     );
 
-
-    // windows
-
     for(let j=0;j<4;j++){
 
       ctx.fillStyle=
@@ -569,11 +523,9 @@ function drawArena(){
 
   ctx.textAlign="center";
 
-
   ctx.shadowBlur=20;
 
   ctx.shadowColor="#ff2222";
-
   ctx.fillStyle="#ff4d4d";
 
   ctx.fillText(
@@ -582,9 +534,7 @@ function drawArena(){
     canvas.height*.38
   );
 
-
   ctx.shadowColor="#1687ff";
-
   ctx.fillStyle="#52a7ff";
 
   ctx.fillText(
@@ -625,56 +575,6 @@ function drawArena(){
   );
 
 
-  // CENTER CIRCLE
-
-  ctx.save();
-
-  ctx.strokeStyle=
-    "rgba(255,255,255,.22)";
-
-  ctx.lineWidth=3;
-
-  ctx.beginPath();
-
-  ctx.ellipse(
-    canvas.width/2,
-    canvas.height*.82,
-    canvas.width*.24,
-    canvas.height*.07,
-    0,
-    0,
-    Math.PI*2
-  );
-
-  ctx.stroke();
-
-  ctx.restore();
-
-
-  // GROUND LINES
-
-  ctx.strokeStyle=
-    "rgba(80,140,255,.08)";
-
-  for(let i=0;i<10;i++){
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-      canvas.width/2,
-      canvas.height*.78
-    );
-
-    ctx.lineTo(
-      i*canvas.width/9,
-      canvas.height
-    );
-
-    ctx.stroke();
-
-  }
-
-
   // RAIN
 
   ctx.strokeStyle=
@@ -707,814 +607,3 @@ function drawArena(){
   }
 
 }
-
-
-// =====================================
-// DRAW STICKMAN
-// =====================================
-
-function drawStickman(f){
-
-  const s=Math.min(
-    canvas.width,
-    canvas.height
-  )/700;
-
-  ctx.save();
-
-  ctx.translate(
-    f.x,
-    f.y-f.jumpHeight
-  );
-
-
-  if(f.knocked){
-
-    ctx.rotate(
-      f.side===1?
-      Math.PI/2:
-      -Math.PI/2
-    );
-
-  }
-
-
-  ctx.strokeStyle=f.color;
-  ctx.lineWidth=7*s;
-  ctx.lineCap="round";
-
-  ctx.shadowColor=f.color;
-  ctx.shadowBlur=18;
-
-
-  let punch=0;
-  let kick=0;
-  let walk=0;
-  let lean=0;
-
-
-  if(f.action==="punch"){
-
-    punch=70*f.side;
-    lean=8*f.side;
-
-  }
-
-
-  if(f.action==="kick"){
-
-    kick=100*f.side;
-
-  }
-
-
-  if(f.action==="jumpKick"){
-
-    kick=125*f.side;
-    lean=10*f.side;
-
-  }
-
-
-  if(f.action==="walk"){
-
-    walk=
-      Math.sin(performance.now()/100)*25;
-
-  }
-
-
-  // HEAD
-
-  ctx.beginPath();
-
-  ctx.arc(
-    lean*s,
-    -80*s,
-    19*s,
-    0,
-    Math.PI*2
-  );
-
-  ctx.stroke();
-
-
-  // BODY
-
-  ctx.beginPath();
-
-  ctx.moveTo(
-    lean*s,
-    -61*s
-  );
-
-  ctx.lineTo(
-    0,
-    -5*s
-  );
-
-  ctx.stroke();
-
-
-  // ARMS
-
-  ctx.beginPath();
-
-  ctx.moveTo(0,-50*s);
-
-  ctx.lineTo(
-    (-35*f.side)*s,
-    (-22)*s
-  );
-
-
-  ctx.moveTo(0,-50*s);
-
-  ctx.lineTo(
-    (35*f.side+punch)*s,
-    (-25-Math.abs(punch)*.18)*s
-  );
-
-  ctx.stroke();
-
-
-  // LEGS
-
-  ctx.beginPath();
-
-  ctx.moveTo(0,-5*s);
-
-  ctx.lineTo(
-    (-30+walk)*s,
-    45*s
-  );
-
-
-  ctx.moveTo(0,-5*s);
-
-
-  if(kick){
-
-    ctx.lineTo(
-      kick*s,
-      5*s
-    );
-
-  }else{
-
-    ctx.lineTo(
-      (30-walk)*s,
-      45*s
-    );
-
-  }
-
-  ctx.stroke();
-
-  ctx.restore();
-
-
-  // NAME ABOVE FIGHTER
-
-  if(!f.knocked){
-
-    ctx.save();
-
-    ctx.font=
-      `bold ${Math.max(14,25*s)}px Arial`;
-
-    ctx.textAlign="center";
-
-    ctx.fillStyle="white";
-
-    ctx.shadowColor=f.color;
-    ctx.shadowBlur=12;
-
-    ctx.fillText(
-      f.name,
-      f.x,
-      f.y-f.jumpHeight-135*s
-    );
-
-    ctx.restore();
-
-  }
-
-}
-
-
-// =====================================
-// MOVEMENT
-// =====================================
-
-function moveTowards(f,target,speed){
-
-  if(f.x<target){
-    f.x+=speed;
-  }
-
-  if(f.x>target){
-    f.x-=speed;
-  }
-
-}
-
-
-function dash(f,direction){
-
-  f.x+=direction*5;
-
-  if(f.x<80)f.x=80;
-  if(f.x>canvas.width-80)
-    f.x=canvas.width-80;
-
-}
-
-
-// =====================================
-// JUMP SYSTEM
-// =====================================
-
-function startJump(f){
-
-  if(!f.jumping){
-
-    f.jumping=true;
-
-    const start=performance.now();
-
-    function jumpAnimation(now){
-
-      const elapsed=now-start;
-      const duration=700;
-
-      const progress=elapsed/duration;
-
-      if(progress<1){
-
-        f.jumpHeight=
-          Math.sin(progress*Math.PI)*110;
-
-        requestAnimationFrame(jumpAnimation);
-
-      }else{
-
-        f.jumpHeight=0;
-        f.jumping=false;
-
-      }
-
-    }
-
-    requestAnimationFrame(jumpAnimation);
-
-  }
-
-}
-
-
-// =====================================
-// PARTICLES / IMPACT
-// =====================================
-
-function hit(x,y,big=false){
-
-  const amount=big?55:20;
-
-  for(let i=0;i<amount;i++){
-
-    particles.push({
-
-      x:x,
-      y:y,
-
-      vx:(Math.random()-.5)*
-        (big?22:12),
-
-      vy:(Math.random()-.5)*
-        (big?22:12),
-
-      life:big?60:35,
-
-      size:big?
-        3+Math.random()*5:
-        2+Math.random()*3,
-
-      color:big?
-        "255,220,80":
-        "255,160,30"
-
-    });
-
-  }
-
-
-  impacts.push({
-
-    text:big?
-      "BOOOOM!":
-      "BAM!",
-
-    x:x,
-    y:y,
-
-    life:big?45:28,
-
-    size:big?55:35
-
-  });
-
-
-  camera.shake=big?25:9;
-
-  camera.targetZoom=
-    big?1.18:1.05;
-
-  punchSound(big);
-
-}
-
-
-function drawEffects(){
-
-  // PARTICLES
-
-  for(let i=particles.length-1;i>=0;i--){
-
-    const p=particles[i];
-
-    p.x+=p.vx;
-    p.y+=p.vy;
-
-    p.vy+=.2;
-
-    p.life--;
-
-
-    ctx.fillStyle=
-      `rgba(${p.color},${p.life/60})`;
-
-    ctx.beginPath();
-
-    ctx.arc(
-      p.x,
-      p.y,
-      p.size,
-      0,
-      Math.PI*2
-    );
-
-    ctx.fill();
-
-
-    if(p.life<=0){
-
-      particles.splice(i,1);
-
-    }
-
-  }
-
-
-  // IMPACT TEXT
-
-  for(let i=impacts.length-1;i>=0;i--){
-
-    const m=impacts[i];
-
-    m.life--;
-    m.y-=.8;
-
-    ctx.font=
-      `bold ${m.size}px Arial`;
-
-    ctx.textAlign="center";
-
-    ctx.fillStyle=
-      `rgba(255,255,255,${m.life/45})`;
-
-    ctx.strokeStyle="black";
-    ctx.lineWidth=5;
-
-    ctx.strokeText(
-      m.text,
-      m.x,
-      m.y
-    );
-
-    ctx.fillText(
-      m.text,
-      m.x,
-      m.y
-    );
-
-
-    if(m.life<=0){
-
-      impacts.splice(i,1);
-
-    }
-
-  }
-
-}
-
-
-// =====================================
-// HEALTH BARS
-// =====================================
-
-function healthBars(){
-
-  const w=Math.min(
-    280,
-    canvas.width*.3
-  );
-
-  const h=20;
-
-
-  // FUTMINNA
-
-  ctx.fillStyle="#222";
-
-  ctx.fillRect(
-    25,
-    35,
-    w,
-    h
-  );
-
-  ctx.fillStyle="#e63946";
-
-  ctx.fillRect(
-    25,
-    35,
-    w*(futminna.health/100),
-    h
-  );
-
-
-  // ASPIRANTS
-
-  ctx.fillStyle="#222";
-
-  ctx.fillRect(
-    canvas.width-w-25,
-    35,
-    w,
-    h
-  );
-
-  ctx.fillStyle="#1687ff";
-
-  const aspirantHealthWidth=
-    w*(aspirants.health/100);
-
-  ctx.fillRect(
-    canvas.width-25-aspirantHealthWidth,
-    35,
-    aspirantHealthWidth,
-    h
-  );
-
-
-  ctx.fillStyle="white";
-
-  ctx.font="bold 15px Arial";
-
-
-  ctx.textAlign="left";
-
-  ctx.fillText(
-    "FUTMINNA",
-    25,
-    27
-  );
-
-
-  ctx.textAlign="right";
-
-  ctx.fillText(
-    "ASPIRANTS",
-    canvas.width-25,
-    27
-  );
-
-
-  // TIMER
-
-  ctx.textAlign="center";
-
-  ctx.font=
-    `bold ${Math.max(16,canvas.width*.025)}px Arial`;
-
-  ctx.fillStyle="white";
-
-  ctx.fillText(
-    "THE BATTLE OF THE FUTURE",
-    canvas.width/2,
-    45
-  );
-
-}
-
-
-// =====================================
-// CINEMATIC TEXT
-// =====================================
-
-function cinematicText(title,subtitle=""){
-
-  ctx.save();
-
-  ctx.textAlign="center";
-
-  ctx.font=
-    `bold ${Math.min(
-      58,
-      canvas.width*.075
-    )}px Arial`;
-
-  ctx.fillStyle="white";
-
-  ctx.shadowColor="black";
-  ctx.shadowBlur=15;
-
-  ctx.fillText(
-    title,
-    canvas.width/2,
-    canvas.height*.25
-  );
-
-
-  if(subtitle){
-
-    ctx.font=
-      `bold ${Math.min(
-        22,
-        canvas.width*.035
-      )}px Arial`;
-
-    ctx.fillStyle="#ffd60a";
-
-    ctx.fillText(
-      subtitle,
-      canvas.width/2,
-      canvas.height*.25+42
-    );
-
-  }
-
-  ctx.restore();
-
-}
-
-
-// =====================================
-// CAMERA
-// =====================================
-
-function updateCamera(){
-
-  camera.zoom+=
-    (camera.targetZoom-camera.zoom)*.08;
-
-  camera.targetZoom+=
-    (1-camera.targetZoom)*.025;
-
-
-  let sx=0;
-  let sy=0;
-
-
-  if(camera.shake>0){
-
-    sx=
-      (Math.random()-.5)*
-      camera.shake;
-
-    sy=
-      (Math.random()-.5)*
-      camera.shake;
-
-    camera.shake*=.85;
-
-    if(camera.shake<.5){
-      camera.shake=0;
-    }
-
-  }
-
-
-  ctx.translate(sx,sy);
-
-  ctx.translate(
-    canvas.width/2,
-    canvas.height/2
-  );
-
-  ctx.scale(
-    camera.zoom,
-    camera.zoom
-  );
-
-  ctx.translate(
-    -canvas.width/2,
-    -canvas.height/2
-  );
-
-}
-
-
-// =====================================
-// EVENT HELPER
-// =====================================
-
-function once(id,callback){
-
-  if(!eventMemory[id]){
-
-    eventMemory[id]=true;
-
-    callback();
-
-  }
-
-}
-
-
-// =====================================
-// DAMAGE
-// =====================================
-
-function damage(f,amount){
-
-  f.health=Math.max(
-    0,
-    f.health-amount
-  );
-
-}
-
-
-// =====================================
-// MAIN STORY TIMELINE
-// =====================================
-
-function timeline(t){
-
-  futminna.action="idle";
-  aspirants.action="idle";
-
-
-  // =================================
-  // 0 - 8 INTRO
-  // =================================
-
-  if(t<8){
-
-    cinematicText(
-      "FUTMINNA",
-      "THE DEFENDERS OF THE ARENA"
-    );
-
-    showDialogue(
-      "FUTMINNA",
-      "ここは俺たちの領土だ！",
-      "Koko wa oretachi no ryōdo da! — This is our territory!",
-      "#ff5c5c"
-    );
-
-  }
-
-
-  // =================================
-  // 8 - 16 ASPIRANTS INTRO
-  // =================================
-
-  else if(t<16){
-
-    cinematicText(
-      "ASPIRANTS",
-      "THE CHALLENGERS HAVE ARRIVED"
-    );
-
-    showDialogue(
-      "ASPIRANTS",
-      "俺たちは未来から来た！",
-      "Oretachi wa mirai kara kita! — We came from the future!",
-      "#52a7ff"
-    );
-
-  }
-
-
-  // =================================
-  // 16 - 25 VS
-  // =================================
-
-  else if(t<25){
-
-    cinematicText(
-      "FUTMINNA VS ASPIRANTS",
-      "THE BATTLE BEGINS"
-    );
-
-    showDialogue(
-      "NARRATOR",
-      "今、伝説が始まる。",
-      "Ima, densetsu ga hajimaru. — Now, the legend begins.",
-      "#ffd60a"
-    );
-
-  }
-
-
-  // =================================
-  // WALK IN
-  // =================================
-
-  else if(t<38){
-
-    hideDialogue();
-
-    futminna.action="walk";
-    aspirants.action="walk";
-
-    moveTowards(
-      futminna,
-      canvas.width*.42,
-      1
-    );
-
-    moveTowards(
-      aspirants,
-      canvas.width*.58,
-      1
-    );
-
-
-    if(t>33){
-
-      cinematicText(
-        "ROUND ONE",
-        "FIGHT!"
-      );
-
-    }
-
-  }
-
-
-  // =================================
-  // ROUND 1 TALK
-  // =================================
-
-  else if(t<45){
-
-    cinematicText(
-      "ROUND ONE"
-    );
-
-    showDialogue(
-      "FUTMINNA",
-      "簡単には負けないぜ！",
-      "Kantan ni wa makenai ze! — We won't lose easily!",
-      "#ff5c5c"
-    );
-
-  }
-
-
-  // =================================
-  // ROUND 1 FIGHT
-  // =================================
-
-  else if(t<70){
-
-    hideDialogue();
-
-    const phase=
-      Math.floor(t*2)%8;
-
-
-    if(phase===0){
-
-      futminna.action="punch";
-
-      once(
-        "r1f"+Math.floor(t),
-        ()=>{
-
-          damage(aspirants,2);
-
-          hit(
-            aspirants.x-20,
-            aspirants.y-55
-          );
-
-        }
-      );
-
-    
